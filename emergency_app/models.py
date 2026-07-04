@@ -43,13 +43,13 @@ class UserProfile(models.Model):
 
 class EmergencyReport(models.Model):
 
-    EMERGENCY_TYPES = [
-        ("Fire", "Fire"),
-        ("Medical", "Medical"),
-        ("Accident", "Accident"),
-        ("Security", "Security Threat"),
-        ("Flood", "Flood"),
-    ]
+    EMERGENCY_SERVICES = [
+    ("Police", "Police"),
+    ("Fire Service", "Fire Service"),
+    ("Ambulance", "Ambulance"),
+    ("FRSC", "FRSC"),
+    ("NEMA", "NEMA"),
+]
 
     SEVERITY_LEVELS = [
         ("Low", "Low"),
@@ -71,9 +71,9 @@ class EmergencyReport(models.Model):
     )
 
     emergency_type = models.CharField(
-        max_length=100,
-        choices=EMERGENCY_TYPES
-    )
+    max_length=50,
+    choices=EMERGENCY_SERVICES
+)
 
     description = models.TextField()
 
