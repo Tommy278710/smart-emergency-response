@@ -5,11 +5,7 @@ urlpatterns = [
     path('', views.home, name='home'),
     path('register/', views.register, name='register'),
     path('login/', views.login_view, name='login'),
-    path(
-    "create-admin/",
-    views.create_admin,
-    name="create_admin"
-),
+    path("create-admin/", views.create_admin, name="create_admin"),   
     path('logout/', views.logout_view, name='logout'),
     path('dashboard/', views.dashboard, name='dashboard'),
     path(

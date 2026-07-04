@@ -7,14 +7,13 @@ from django.contrib.auth.models import User
 from .models import UserProfile, EmergencyReport
 from .forms import RegisterForm, EmergencyReportForm
 from .nigeria_locations import NIGERIA_LOCATIONS
-
 from django.http import HttpResponse
 from django.contrib.auth.models import User
 
 def create_admin(request):
-    if not User.objects.filter(username='newadmin').exists():
+    if not User.objects.filter(username='admin').exists():
         User.objects.create_superuser(
-            username='newadmin',
+            username='admin',
             email='admin@gmail.com',
             password='Admin12345'
         )
