@@ -8,6 +8,20 @@ from .models import UserProfile, EmergencyReport
 from .forms import RegisterForm, EmergencyReportForm
 from .nigeria_locations import NIGERIA_LOCATIONS
 
+from django.http import HttpResponse
+from django.contrib.auth.models import User
+
+def create_admin(request):
+    if not User.objects.filter(username='newadmin').exists():
+        User.objects.create_superuser(
+            username='newadmin',
+            email='admin@gmail.com',
+            password='Admin12345'
+        )
+        return HttpResponse("Admin created successfully")
+
+    return HttpResponse("Admin already exists")
+
 
 def home(request):
     return render(request, "home.html")
