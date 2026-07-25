@@ -127,6 +127,19 @@ button:hover{
     <form method="POST">
 
         {% csrf_token %}
+        {% if form.non_field_errors %}
+    <div style="
+        background:#7f1d1d;
+        color:#fecaca;
+        padding:12px;
+        border-radius:8px;
+        margin-bottom:15px;
+    ">
+        {% for error in form.non_field_errors %}
+            <p>{{ error }}</p>
+        {% endfor %}
+    </div>
+{% endif %}
 
         <label>Full Name</label>
         {{ form.full_name }}

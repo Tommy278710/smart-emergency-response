@@ -4,17 +4,14 @@ from django.contrib.auth.models import User
 
 class UserProfile(models.Model):
 
+    user = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE,
+        related_name="profile"
+    )
+
     full_name = models.CharField(
         max_length=100
-    )
-
-    username = models.CharField(
-        max_length=50,
-        unique=True
-    )
-
-    email = models.EmailField(
-        unique=True
     )
 
     phone_number = models.CharField(
@@ -29,10 +26,6 @@ class UserProfile(models.Model):
         max_length=50
     )
 
-    password = models.CharField(
-        max_length=255
-    )
-
     created_at = models.DateTimeField(
         auto_now_add=True
     )
@@ -44,12 +37,12 @@ class UserProfile(models.Model):
 class EmergencyReport(models.Model):
 
     EMERGENCY_SERVICES = [
-    ("Police", "Police"),
-    ("Fire Service", "Fire Service"),
-    ("Ambulance", "Ambulance"),
-    ("FRSC", "FRSC"),
-    ("NEMA", "NEMA"),
-]
+        ("Police", "Police"),
+        ("Fire Service", "Fire Service"),
+        ("Ambulance", "Ambulance"),
+        ("FRSC", "FRSC"),
+        ("NEMA", "NEMA"),
+    ]
 
     SEVERITY_LEVELS = [
         ("Low", "Low"),
@@ -71,9 +64,9 @@ class EmergencyReport(models.Model):
     )
 
     emergency_type = models.CharField(
-    max_length=50,
-    choices=EMERGENCY_SERVICES
-)
+        max_length=50,
+        choices=EMERGENCY_SERVICES
+    )
 
     description = models.TextField()
 

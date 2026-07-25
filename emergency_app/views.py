@@ -3,6 +3,7 @@ from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User
+from django.db import transaction
 
 from .models import UserProfile, EmergencyReport
 from .forms import RegisterForm, EmergencyReportForm
@@ -53,11 +54,7 @@ def logout_view(request):
     logout(request)
 
     return redirect("/")
-
-
 def register(request):
-
-    form = RegisterForm()
 
     if request.method == "POST":
 
@@ -69,13 +66,21 @@ def register(request):
 
             try:
 
-                User.objects.create_user(
-                    username=data["username"],
-                    email=data["email"],
-                    password=data["password"]
-                )
+                with transaction.atomic():
 
-                form.save()
+                    user = User.objects.create_user(
+                        username=data["username"],
+                        email=data["email"],
+                        password=data["password"]
+                    )
+
+                    UserProfile.objects.create(
+                        user=user,
+                        full_name=data["full_name"],
+                        phone_number=data["phone_number"],
+                        state=data["state"],
+                        lga=data["lga"]
+                    )
 
                 return redirect("/login/")
 
@@ -84,10 +89,19 @@ def register(request):
                 print("REGISTRATION ERROR:")
                 print(e)
 
+                form.add_error(
+                    None,
+                    "Registration failed. Please try again."
+                )
+
         else:
 
             print("FORM ERRORS:")
             print(form.errors)
+
+    else:
+
+        form = RegisterForm()
 
     return render(
         request,
@@ -97,8 +111,7 @@ def register(request):
             "states_data": NIGERIA_LOCATIONS
         }
     )
-
-
+    
 @login_required
 def dashboard(request):
 
@@ -182,12 +195,11 @@ def my_reports(request):
         }
     )
 
-
 @login_required
 def profile(request):
 
     profile = UserProfile.objects.filter(
-        username=request.user.username
+        user=request.user
     ).first()
 
     return render(
