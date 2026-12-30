@@ -1,43 +1,75 @@
 # Smart Emergency Response and Dispatch Platform
 
-A web application for submitting and managing emergency reports. The platform collects incident details, severity, contact information and location data so reports can be reviewed and coordinated from a central system.
+A Django application for submitting and tracking emergency reports. Users can register, provide incident details and review the status of reports they have submitted.
 
 ## Features
 
-- Emergency incident reporting
-- Emergency category and severity selection
-- State, local government area and address fields
-- GPS coordinates where available
-- User accounts and profile management
-- Centralized emergency records
-- Support for medical, fire, accident, security and flood reports
-
-## Report Information
-
-Each report can include:
-
-- Emergency type
-- Severity level
-- Location and address
-- State and local government area
-- Contact details
-- Latitude and longitude, where available
-
-## Typical Workflow
-
-1. A user accesses the platform.
-2. The user submits an emergency report.
-3. The user selects the incident type and severity.
-4. Location and contact details are provided.
-5. The report is saved for review and response coordination.
+- User registration and login
+- Emergency reports for police, fire, ambulance, FRSC and NEMA services
+- Severity selection
+- State, local government area and street address fields
+- Optional GPS coordinates
+- Personal report history
+- Report tracking by reference number
+- Emergency contacts and response guidance pages
 
 ## Technology
 
-The repository contains a Django-based web application. See the project files for the implementation and deployment configuration.
+- Python
+- Django
+- SQLite for local development
+- PostgreSQL support through `DATABASE_URL`
+- WhiteNoise for static files
+- Gunicorn for deployment
 
-## Project Status
+## Local Setup
 
-This is a software project demonstrating a structured approach to emergency reporting and dispatch coordination. It should not be treated as a replacement for official emergency services.
+Create and activate a virtual environment, then install the dependencies:
+
+```bash
+python -m venv .venv
+```
+
+On Windows:
+
+```powershell
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+On macOS or Linux:
+
+```bash
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Set the required environment variables:
+
+```text
+DJANGO_SECRET_KEY=replace-with-a-long-random-secret
+DJANGO_DEBUG=True
+DJANGO_ALLOWED_HOSTS=127.0.0.1,localhost
+```
+
+Create and apply database migrations, then create an administrator account:
+
+```bash
+python manage.py makemigrations
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver
+```
+
+The application is available at `http://127.0.0.1:8000/`.
+
+## Deployment Configuration
+
+Set `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS` and `DATABASE_URL` in the hosting provider's environment settings. Keep `DJANGO_DEBUG` disabled in production. Do not commit real credentials or production database URLs.
+
+## Project Limitations
+
+This project provides an emergency reporting and tracking workflow. It does not connect directly to emergency service dispatch systems and must not be treated as a replacement for official emergency numbers.
 
 ## Repository
 
