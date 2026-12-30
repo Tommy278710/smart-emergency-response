@@ -109,6 +109,13 @@ class RegisterForm(forms.ModelForm):
 
 class EmergencyReportForm(forms.ModelForm):
 
+    state = forms.ChoiceField(
+        choices=[
+            (state, state)
+            for state in NIGERIA_LOCATIONS.keys()
+        ]
+    )
+
     latitude = forms.FloatField(
         required=False,
         min_value=-90,
