@@ -135,6 +135,24 @@ body{
     color:white;
 }
 
+
+.logout-form {
+    margin: 0;
+}
+
+.logout-link {
+    display: block;
+    width: 100%;
+    padding: 12px 18px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
 </style>
 </head>
 
@@ -161,7 +179,10 @@ body{
 
     <a href="/profile/">Profile</a>
 
-    <a href="/logout/">Logout</a>
+    <form action="/logout/" method="post" class="logout-form">
+        {% csrf_token %}
+        <button type="submit" class="logout-link">Logout</button>
+    </form>
 
 </div>
 
