@@ -75,6 +75,15 @@ class RegisterForm(forms.ModelForm):
 
         return email
 
+    def clean_lga(self):
+        lga = self.cleaned_data["lga"]
+        state = self.data.get("state")
+
+        if state in NIGERIA_LOCATIONS and lga not in NIGERIA_LOCATIONS[state]:
+            raise forms.ValidationError("Select a local government area in the chosen state.")
+
+        return lga
+
     def clean(self):
 
         cleaned_data = super().clean()
@@ -100,6 +109,18 @@ class RegisterForm(forms.ModelForm):
 
 class EmergencyReportForm(forms.ModelForm):
 
+    latitude = forms.FloatField(
+        required=False,
+        min_value=-90,
+        max_value=90
+    )
+
+    longitude = forms.FloatField(
+        required=False,
+        min_value=-180,
+        max_value=180
+    )
+
     class Meta:
 
         model = EmergencyReport
@@ -112,3 +133,12 @@ class EmergencyReportForm(forms.ModelForm):
             "address",
             "severity"
         ]
+
+    def clean_lga(self):
+        lga = self.cleaned_data["lga"]
+        state = self.data.get("state")
+
+        if state in NIGERIA_LOCATIONS and lga not in NIGERIA_LOCATIONS[state]:
+            raise forms.ValidationError("Select a local government area in the chosen state.")
+
+        return lga
