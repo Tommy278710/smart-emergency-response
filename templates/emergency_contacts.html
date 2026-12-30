@@ -107,6 +107,24 @@ tr:hover{
     background:#334155;
 }
 
+
+.logout-form {
+    margin: 0;
+}
+
+.logout-link {
+    display: block;
+    width: 100%;
+    padding: 12px 18px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
 </style>
 </head>
 
@@ -126,7 +144,10 @@ tr:hover{
     <a href="/emergency-contacts/" class="active">Emergency Contacts</a>
     <a href="/response-guidelines/">Response Guidelines</a>
     <a href="/profile/">Profile</a>
-    <a href="/logout/">Logout</a>
+    <form action="/logout/" method="post" class="logout-form">
+        {% csrf_token %}
+        <button type="submit" class="logout-link">Logout</button>
+    </form>
 
 </div>
 
