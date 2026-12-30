@@ -1,26 +1,12 @@
-
-from django.shortcuts import render, redirect
-from django.contrib.auth.decorators import login_required
 from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.db import transaction
+from django.shortcuts import get_object_or_404, redirect, render
 
-from .models import UserProfile, EmergencyReport
-from .forms import RegisterForm, EmergencyReportForm
+from .forms import EmergencyReportForm, RegisterForm
+from .models import EmergencyReport, UserProfile
 from .nigeria_locations import NIGERIA_LOCATIONS
-from django.http import HttpResponse
-from django.contrib.auth.models import User
-
-def create_admin(request):
-    if not User.objects.filter(username='admin').exists():
-        User.objects.create_superuser(
-            username='admin',
-            email='admin@gmail.com',
-            password='Admin12345'
-        )
-        return HttpResponse("Admin created successfully")
-
-    return HttpResponse("Admin already exists")
 
 
 def home(request):
@@ -28,11 +14,9 @@ def home(request):
 
 
 def login_view(request):
-
     if request.method == "POST":
-
-        username = request.POST.get("username")
-        password = request.POST.get("password")
+        username = request.POST.get("username", "").strip()
+        password = request.POST.get("password", "")
 
         user = authenticate(
             request,
@@ -41,33 +25,27 @@ def login_view(request):
         )
 
         if user is not None:
-
             login(request, user)
-
-            return redirect("/dashboard/")
+            return redirect("dashboard")
 
     return render(request, "login.html")
 
 
 def logout_view(request):
-
-    logout(request)
-
-    return redirect("/")
-def register(request):
-
     if request.method == "POST":
+        logout(request)
+    return redirect("home")
 
+
+def register(request):
+    if request.method == "POST":
         form = RegisterForm(request.POST)
 
         if form.is_valid():
-
             data = form.cleaned_data
 
             try:
-
                 with transaction.atomic():
-
                     user = User.objects.create_user(
                         username=data["username"],
                         email=data["email"],
@@ -82,25 +60,13 @@ def register(request):
                         lga=data["lga"]
                     )
 
-                return redirect("/login/")
-
-            except Exception as e:
-
-                print("REGISTRATION ERROR:")
-                print(e)
-
+                return redirect("login")
+            except Exception:
                 form.add_error(
                     None,
-                    "Registration failed. Please try again."
+                    "Registration could not be completed. Please try again."
                 )
-
-        else:
-
-            print("FORM ERRORS:")
-            print(form.errors)
-
     else:
-
         form = RegisterForm()
 
     return render(
@@ -108,66 +74,38 @@ def register(request):
         "register.html",
         {
             "form": form,
-            "states_data": NIGERIA_LOCATIONS
+            "states_data": NIGERIA_LOCATIONS,
         }
     )
-    
+
+
 @login_required
 def dashboard(request):
+    reports = EmergencyReport.objects.filter(user=request.user)
 
-    total_reports = EmergencyReport.objects.filter(
-        user=request.user
-    ).count()
+    context = {
+        "total_reports": reports.count(),
+        "pending_reports": reports.filter(status="Pending").count(),
+        "resolved_reports": reports.filter(status="Resolved").count(),
+        "in_progress_reports": reports.filter(status="In Progress").count(),
+    }
 
-    pending_reports = EmergencyReport.objects.filter(
-        user=request.user,
-        status="Pending"
-    ).count()
-
-    resolved_reports = EmergencyReport.objects.filter(
-        user=request.user,
-        status="Resolved"
-    ).count()
-
-    in_progress_reports = EmergencyReport.objects.filter(
-        user=request.user,
-        status="In Progress"
-    ).count()
-
-    return render(
-        request,
-        "dashboard.html",
-        {
-            "total_reports": total_reports,
-            "pending_reports": pending_reports,
-            "resolved_reports": resolved_reports,
-            "in_progress_reports": in_progress_reports,
-        }
-    )
+    return render(request, "dashboard.html", context)
 
 
 @login_required
 def report_emergency(request):
-
     if request.method == "POST":
-
         form = EmergencyReportForm(request.POST)
 
         if form.is_valid():
-
             report = form.save(commit=False)
-
             report.user = request.user
-
-            report.latitude = request.POST.get("latitude")
-            report.longitude = request.POST.get("longitude")
-
+            report.latitude = request.POST.get("latitude") or None
+            report.longitude = request.POST.get("longitude") or None
             report.save()
-
-            return redirect("/my-reports/")
-
+            return redirect("my_reports")
     else:
-
         form = EmergencyReportForm()
 
     return render(
@@ -175,46 +113,41 @@ def report_emergency(request):
         "report_emergency.html",
         {
             "form": form,
-            "states_data": NIGERIA_LOCATIONS
+            "states_data": NIGERIA_LOCATIONS,
         }
     )
 
 
 @login_required
 def my_reports(request):
-
     reports = EmergencyReport.objects.filter(
         user=request.user
-    ).order_by("-id")
+    ).order_by("-created_at")
 
     return render(
         request,
         "my_reports.html",
-        {
-            "reports": reports
-        }
+        {"reports": reports}
     )
+
 
 @login_required
 def profile(request):
-
-    profile = UserProfile.objects.filter(
+    user_profile = UserProfile.objects.filter(
         user=request.user
     ).first()
 
     return render(
         request,
         "profile.html",
-        {
-            "profile": profile
-        }
+        {"profile": user_profile}
     )
 
 
 @login_required
 def report_detail(request, report_id):
-
-    report = EmergencyReport.objects.get(
+    report = get_object_or_404(
+        EmergencyReport,
         id=report_id,
         user=request.user
     )
@@ -222,41 +155,26 @@ def report_detail(request, report_id):
     return render(
         request,
         "report_detail.html",
-        {
-            "report": report
-        }
+        {"report": report}
     )
 
 
 @login_required
 def emergency_contacts(request):
-
-    return render(
-        request,
-        "emergency_contacts.html"
-    )
+    return render(request, "emergency_contacts.html")
 
 
 @login_required
 def response_guidelines(request):
-
-    return render(
-        request,
-        "response_guidelines.html"
-    )
+    return render(request, "response_guidelines.html")
 
 
 @login_required
 def track_dispatch(request):
-
     report = None
 
     if request.method == "POST":
-
-        tracking_id = request.POST.get(
-            "tracking_id"
-        )
-
+        tracking_id = request.POST.get("tracking_id", "").strip()
         report = EmergencyReport.objects.filter(
             tracking_id=tracking_id,
             user=request.user
@@ -265,8 +183,5 @@ def track_dispatch(request):
     return render(
         request,
         "track_dispatch.html",
-        {
-            "report": report
-        }
+        {"report": report}
     )
-
