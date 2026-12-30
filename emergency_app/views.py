@@ -101,8 +101,8 @@ def report_emergency(request):
         if form.is_valid():
             report = form.save(commit=False)
             report.user = request.user
-            report.latitude = request.POST.get("latitude") or None
-            report.longitude = request.POST.get("longitude") or None
+            report.latitude = form.cleaned_data.get("latitude")
+            report.longitude = form.cleaned_data.get("longitude")
             report.save()
             return redirect("my_reports")
     else:
