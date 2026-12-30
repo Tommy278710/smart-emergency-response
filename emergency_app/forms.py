@@ -2,6 +2,7 @@
 
 from django import forms
 from django.contrib.auth.models import User
+from django.contrib.auth.password_validation import validate_password
 
 from .models import UserProfile, EmergencyReport
 from .nigeria_locations import NIGERIA_LOCATIONS
@@ -46,6 +47,11 @@ class RegisterForm(forms.ModelForm):
             "password",
             "confirm_password"
         ]
+
+    def clean_password(self):
+        password = self.cleaned_data["password"]
+        validate_password(password)
+        return password
 
     def clean_username(self):
 
