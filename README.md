@@ -44,7 +44,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Set the required environment variables:
+Copy `.env.example` into your local environment file and set the values before starting the server. Replace the sample secret with a long random value.
 
 ```text
 DJANGO_SECRET_KEY=replace-with-a-long-random-secret
