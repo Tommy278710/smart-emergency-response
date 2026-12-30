@@ -180,6 +180,24 @@ body{
     }
 }
 
+
+.logout-form {
+    margin: 0;
+}
+
+.logout-link {
+    display: block;
+    width: 100%;
+    padding: 12px 18px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
 </style>
 </head>
 
@@ -206,7 +224,10 @@ body{
 
     <a href="/profile/">Profile</a>
 
-    <a href="/logout/">Logout</a>
+    <form action="/logout/" method="post" class="logout-form">
+        {% csrf_token %}
+        <button type="submit" class="logout-link">Logout</button>
+    </form>
 
 </div>
 
@@ -244,38 +265,41 @@ body{
     <div class="container">
 
         <div class="card">
-            <h3>🚨 Report Emergency</h3>
+            <h3> Report Emergency</h3>
             <a href="/report/">Open</a>
         </div>
 
         <div class="card">
-            <h3>📄 My Reports</h3>
+            <h3> My Reports</h3>
             <a href="/my-reports/">Open</a>
         </div>
 
         <div class="card">
-            <h3>🚑 Track Dispatch</h3>
+            <h3> Track Dispatch</h3>
             <a href="/track-dispatch/">Open</a>
         </div>
 
         <div class="card">
-            <h3>☎ Emergency Contacts</h3>
+            <h3> Emergency Contacts</h3>
             <a href="/emergency-contacts/">Open</a>
         </div>
 
         <div class="card">
-            <h3>📘 Response Guidelines</h3>
+            <h3> Response Guidelines</h3>
             <a href="/response-guidelines/">Open</a>
         </div>
 
         <div class="card">
-            <h3>👤 Profile</h3>
+            <h3> Profile</h3>
             <a href="/profile/">Open</a>
         </div>
 
         <div class="card">
-            <h3>🚪 Logout</h3>
-            <a href="/logout/">Logout</a>
+            <h3> Logout</h3>
+            <form action="/logout/" method="post" class="logout-form">
+        {% csrf_token %}
+        <button type="submit" class="logout-link">Logout</button>
+    </form>
         </div>
 
     </div>
